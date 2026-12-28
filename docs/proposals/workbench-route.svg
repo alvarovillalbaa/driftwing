@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="664" viewBox="0 0 1200 664" role="img" aria-labelledby="title description">
+  <title id="title">Driftwing Workbench. Thread the handle or climb over it.</title>
+  <desc id="description">Gate four seen head-on at true proportions. A 24-unit plane fits in a 50-unit ring inside an 88-unit square opening. The side view plots two simulated flight paths without obstacles. Both rejoin at gate five. Solid geometry and camera behavior still need testing.</desc>
+  <defs>
+    <linearGradient id="enamel">
+      <stop stop-color="#18474a"/>
+      <stop offset=".18" stop-color="#337273"/>
+      <stop offset=".64" stop-color="#2a6263"/>
+      <stop offset="1" stop-color="#173a40"/>
+    </linearGradient>
+    <pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse" x="8" y="16">
+      <path d="M22 0H0V22" fill="none" stroke="#dbdfd2" stroke-width="1.5"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="664" fill="#faf7ed"/>
+  <g font-family="DejaVu Sans, sans-serif" fill="#153d42">
+    <text x="52" y="46" font-weight="bold" letter-spacing="3" font-size="16">DRIFTWING   /   WORKBENCH</text>
+    <text x="1148" y="46" text-anchor="end" font-size="16">LEVEL 01   /   FLIGHT STUDY</text>
+    <text x="50" y="99" font-family="DejaVu Serif, serif" font-size="41">Thread the handle or climb over it?</text>
+    <path d="M52 121H1148M582 146V550" stroke="#becbc0" stroke-width="2"/>
+    <g font-size="17" font-weight="bold">
+      <text x="52" y="155">01   /   Gate 4, head-on</text>
+      <text x="616" y="155">02   /   Flight profile, height exaggerated</text>
+    </g>
+    <!-- Front section at z = 865. Origin (404,500), 2.2 pixels per unit. -->
+    <rect x="52" y="172" width="504" height="328" fill="url(#grid)"/>
+    <path d="M289.6 242.6H511.8V458.2H289.6" fill="none" stroke="#205356" stroke-width="22"/>
+    <rect x="78.4" y="192" width="228.8" height="308" fill="url(#enamel)"/>
+    <path d="M78.4 199H307.2M78.4 488H307.2" stroke="#12393d" stroke-width="12"/>
+    <path d="M85 210H300" stroke="#aac9b5" stroke-width="3"/>
+    <g fill="#f3edcf" text-anchor="middle">
+      <path d="M129 324H174L192 307L210 324H255L222 334H162Z"/>
+      <text x="193" y="371" font-size="25" letter-spacing="2" font-family="DejaVu Serif, serif" font-style="italic">Driftwing</text>
+      <text x="193" y="397" font-size="12" letter-spacing="3">FLIGHT CLUB</text>
+    </g>
+    <circle cx="404" cy="350.4" r="55" fill="#e2f1e7" stroke="#007566" stroke-width="5"/>
+    <path d="M377.6 348.2H400.5L404 342L407.5 348.2H430.4V352H407.5L404 357L400.5 352H377.6Z" fill="#103f46"/>
+    <path d="M309 427H499M309 421V433M499 421V433" stroke="#33595b" stroke-width="1.5"/>
+    <rect x="350" y="413" width="108" height="25" fill="#faf7ed"/>
+    <text x="404" y="433" font-size="17" text-anchor="middle">88 wide</text>
+    <circle cx="404" cy="174.4" r="6" fill="#b54d22"/>
+    <path d="M404 174.4V204H425" stroke="#b54d22" fill="none" stroke-width="2"/>
+    <text x="434" y="210" font-size="17" fill="#a63e16">High line</text>
+    <path d="M52 502H556" stroke="#987657" stroke-width="5"/>
+    <text x="52" y="536" font-size="17">24 wingspan   /   50 ring diameter   /   88 opening</text>
+    <!-- Side view at x = 0 for the handle rails. Path samples every 10.25 units of z.
+         Gate bands show the vertical range only. X error also counts for scoring. -->
+    <rect x="756.59" y="193" width="128.78" height="307" fill="#f7e8c8"/>
+    <text x="821" y="216" text-anchor="middle" fill="#87561b" font-size="16">Lamp lift</text>
+    <g stroke="#c6d1c7" fill="none" stroke-dasharray="4 5">
+      <path d="M660 230H1140M660 320H1140M660 410H1140"/>
+      <path d="M660 230V500M780 230V500M900 230V500M1020 230V500M1140 230V500"/>
+    </g>
+    <g font-size="15" text-anchor="end">
+      <text x="646" y="236">150</text>
+      <text x="646" y="326">100</text>
+      <text x="646" y="416">50</text>
+      <text x="646" y="505">0</text>
+    </g>
+    <path d="M660 293v90" stroke="#b3c9c1" stroke-width="12" stroke-linecap="round"/>
+    <path d="M780 293v90" stroke="#b3c9c1" stroke-width="12" stroke-linecap="round"/>
+    <path d="M900 332.6v90" stroke="#b3c9c1" stroke-width="12" stroke-linecap="round"/>
+    <path d="M1020 275v90" stroke="#b3c9c1" stroke-width="12" stroke-linecap="round"/>
+    <path d="M1140 285.79999999999995v90" stroke="#b3c9c1" stroke-width="12" stroke-linecap="round"/>
+    <path d="M896.49 280.4h7.02v18h-7.02ZM896.49 456.8h7.02v18h-7.02Z" fill="#18474a"/>
+    <path d="M904 290H926" stroke="#18474a"/>
+    <text x="932" y="295" font-size="15">Rail</text>
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="4.5">
+      <path stroke="#b54d22" stroke-dasharray="9 8"
+        d="M660,338 666,337.8 672,337.4 678,336.7 684,335.7 690,334.5 696,333.1 702,331.6
+          708,330 714,328.3 720,326.6 726,324.9 732,323.2 738,321.5 744,319.8 750,318.1
+          756,316.4 762,314.8 768,313.3 774,312 780,310.9 786,309.8 792,308.4 798,306.2
+          804,303.3 810,299.7 816,295.7 822,291.3 828,286.7 834,282 840,277.2 846,272.4
+          852,267.6 858,262.8 864,258.2 870,253.6 876,249 882,244.6 888,240.5 894,236.8
+          900,233.8 906,231.7 912,230.7 918,230.9 924,232.1 930,234.3 936,237.2 942,240.6
+          948,244.6 954,248.9 960,253.5 966,258.4 972,263.4 978,268.7 984,274 990,279.4
+          996,284.8 1002,290.3 1008,295.7 1014,301.2 1020,306.5 1026,311.4 1032,315.5 1038,318.8
+          1044,321.3 1050,323.2 1056,324.7 1062,325.8 1068,326.7 1074,327.4 1080,328 1086,328.5
+          1092,328.9 1098,329.3 1104,329.6 1110,329.9 1116,330.2 1122,330.4 1128,330.6 1134,330.8
+          1140,330.9"/>
+      <path stroke="#007566"
+        d="M660,338 666,337.9 672,337.8 678,337.7 684,337.7 690,337.7 696,337.7 702,337.7
+          708,337.7 714,337.8 720,337.8 726,337.8 732,337.8 738,337.8 744,337.9 750,337.9
+          756,337.9 762,337.9 768,338 774,338 780,337.9 786,337.9 792,338.3 798,339.2
+          804,340.4 810,342.1 816,344 822,346.2 828,348.5 834,351 840,353.5 846,356.2
+          852,358.8 858,361.5 864,364.2 870,366.9 876,369.5 882,372.1 888,374.4 894,376.4
+          900,378.1 906,379.2 912,379.5 918,379 924,377.8 930,376.1 936,374 942,371.5
+          948,369 954,366.3 960,363.5 966,360.7 972,357.8 978,354.9 984,352.1 990,349.2
+          996,346.3 1002,343.3 1008,340.4 1014,337.5 1020,334.6 1026,331.8 1032,329.5 1038,327.8
+          1044,326.7 1050,326.1 1056,325.8 1062,325.7 1068,325.8 1074,326.1 1080,326.4 1086,326.8
+          1092,327.2 1098,327.6 1104,328.1 1110,328.6 1116,329.1 1122,329.5 1128,330 1134,330.4
+          1140,330.7"/>
+    </g>
+    <circle cx="900" cy="233.81" r="6" fill="#b54d22"/>
+    <circle cx="900" cy="378.07" r="6" fill="#007566"/>
+    <path d="M660 502H1140" stroke="#987657" stroke-width="5"/>
+    <g font-size="17" text-anchor="middle">
+      <text x="660" y="536">G2</text>
+      <text x="780" y="536">G3</text>
+      <text x="900" y="536" font-weight="bold">G4</text>
+      <text x="1020" y="536">G5</text>
+      <text x="1140" y="536">G6</text>
+    </g>
+    <rect x="0" y="572" width="1200" height="92" fill="#e9eee5"/>
+    <path d="M52 602h48" stroke="#007566" stroke-width="5"/>
+    <path d="M432 602h48" stroke="#b54d22" stroke-width="5" stroke-dasharray="9 6"/>
+    <path d="M851 591v22" stroke="#9ebdb0" stroke-width="11" stroke-linecap="round"/>
+    <g font-size="18" font-weight="bold">
+      <text x="115" y="609">Through   /   8 of 8 rings</text>
+      <text x="495" y="609">Over   /   7 of 8 rings</text>
+      <text x="872" y="609">Gate height range</text>
+    </g>
+    <text x="52" y="643" font-size="16">Planning study in game units. Trajectories use a test pilot with no solids. The proposed mug is overlaid for comparison.</text>
+  </g>
+</svg>
