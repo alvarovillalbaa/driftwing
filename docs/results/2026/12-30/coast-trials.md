@@ -39,6 +39,10 @@ The near correction finishes three ticks later than the cut but earns **24 more 
 
 All 14 focused Node tests passed. They include the five tapes, three ordinary comparison flights, deadline and roll edges, frame partitioning, failure precedence and campaign record rejection. Source validation checked six native modules, imports, 66 unique IDs and public assets. The JSON replay stream had SHA-256 `a31ce76f10abc885c09bdc93255b8bf5341c438fdc071796da3bab66ca2fd705` on this runtime.
 
+## Review regression
+
+The original implementation lost a second Roll if the distance lock opened between presses and the release frame had no physics step. The new test reproduces this on a fresh Coast flight at z 179.735 to 180.136. It failed before the change. Solo now consumes its queued edge directly, while ordinary flights retain the level latch. Both zero and quarter-tick releases rearm Roll. A held press stays blocked. All 15 focused tests pass and the replay digest above is unchanged.
+
 ## Remaining work
 
 This is a simulation milestone. The browser still offers the existing campaign and free flight. The menu and restart paths in `game.js` call `rememberLevel`, and the ordinary result calls `keepRecord` and offers Next. A future Solo interface must bypass campaign selection, progression and writes, reset input on interruptions, and present Secure and the two routes. Check wing and rock visibility before exposing the route. No new browser, hardware, player, publication or deployment result is claimed here. The earlier closed qualification suites were left untouched.

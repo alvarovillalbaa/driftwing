@@ -196,11 +196,14 @@ function crash(state, text) {
 function integrate(state, course, bank, pitch, trick) {
   const before = { x: state.x, y: state.y, z: state.z, time: state.time, updraftSeconds: state.updraftSeconds };
   const wind = sampleWind(course, state.x, state.y, state.z, state.time, state.mode);
-  if (trick && !state._trickHeld && !state.trickActive && state.z >= state.nextTrickZ
+  // Solo has already latched a rising edge, including releases between ticks.
+  // Only ordinary flights pass the continuous button level to the integrator.
+  const rollPressed = state.trial ? trick : trick && !state._trickHeld;
+  if (rollPressed && !state.trickActive && state.z >= state.nextTrickZ
     && state.y - terrainHeight(course, state.x, state.z) > 35 && state.y < course.bounds.ceiling - 25) {
     state.trickActive = true; state.trickAngle = 0; state.nextTrickZ = state.z + 200;
   }
-  state._trickHeld = trick;
+  if (!state.trial) state._trickHeld = trick;
   state.roll += (bank * 0.85 - state.roll) * (1 - Math.exp(-4.5 * STEP));
   state.pitch += (pitch * 0.32 - state.pitch) * (1 - Math.exp(-3.8 * STEP));
   const freeSpeed = state.mode === 'free' ? Math.min(12, Math.max(0, state.z) / 1500) : 0;

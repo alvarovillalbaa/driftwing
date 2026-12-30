@@ -140,6 +140,22 @@ test('short frames preserve both edges, a held Secure from an empty tick cannot 
   assert.deepEqual(amounts(stepFlight(zero, {}, dt)), [0, 30, 0]);
 });
 
+test('a release between ticks rearms Solo Roll even as the distance lock opens', () => {
+  let approach = fresh();
+  while (stepFlight(approach, {}, dt).z < approach.nextTrickZ) approach = stepFlight(approach, {}, dt);
+  const early = stepFlight(approach, { trick: true }, dt);
+  assert.ok(approach.z < early.nextTrickZ && early.z >= early.nextTrickZ);
+  assert.equal(early.trickActive, false);
+  assert.equal(stepFlight(early, { trick: true }, dt).trickActive, false);
+  for (const gap of [0, dt / 4]) {
+    const released = stepFlight(early, {}, gap);
+    assert.equal(released.trial.tick, early.trial.tick);
+    const pressed = stepFlight(released, { trick: true }, dt - gap);
+    assert.equal(pressed.trial.tick, early.trial.tick + 1);
+    assert.equal(pressed.trickActive, true);
+  }
+});
+
 test('roll, gate, Secure stay in order inside a frame, timed bonus lasts 11 ticks and is consumed', () => {
   const rolling = { ...atGate(fresh(), 1), trickActive: true, trickAngle: Math.PI * 2 - 0.001 };
   const completed = stepFlight(rolling, { secure: true }, 0.1);
