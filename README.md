@@ -48,3 +48,5 @@ scheduled tones. The completion cue remains available on the result screen.
 See the [sound-control receipt](docs/results/2026/10-28/sound-ownership.md) for
 focused checks; the gameplay receipt adds real browser sound-toggle UI evidence,
 without claiming audible output.
+
+[References](REFERENCES.md) · [Sources](SOURCES.md) · [Evidence limits](GAPS.md)
