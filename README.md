@@ -4,7 +4,7 @@
 > **Project family:** [Games](https://github.com/alvarovillalbaa#games) · **Area:** Browser games
 <!-- project-family:end -->
 
-Last updated: 2026-11-15
+Last updated: 2026-12-30
 
 A little airplane. A wide-open sky. An original browser flight game where wind currents move the aircraft.
 
@@ -13,6 +13,8 @@ A little airplane. A wide-open sky. An original browser flight game where wind c
 Source intent and implementation choices are recorded in [the product contract](docs/spec.md); the module boundary is in [the flight contract](docs/flight-contract.md).
 
 The app uses native JavaScript modules and original Canvas/SVG geometry. There are no runtime dependencies, accounts, analytics, external assets or backend services. Course records and preferences stay on the current browser/device. This is an arcade game rather than a real-world aviation simulation.
+
+**Wind Trials · Coast preview for developers.** Run `node scripts/replay-coast.mjs` with Node 24 to compare five recorded input patterns. The inside cut saves 32 ticks but gives up 52 base points. Try the four Secure schedules to see when that trade pays. Add `--json` for the crossing coordinates and score breakdown. This first step runs in the simulator only. See the [replay results](docs/results/2026/12-30/coast-trials.md) and [Solo API](docs/flight-contract.md#coast-solo-trial).
 
 The current edition generates courses in six environments instead of using three fixed scenes. Choose new terrain or replay a saved seed/level. First completion advances difficulty through 50: faster launch, stronger gusts, narrower rings and denser rock spires. Space / touch Roll performs a barrel roll when height and distance allow; completing it without impact earns 250 points. Free flight generates obstacles and thermals beyond the course finish and grows harder with distance. The game fills the screen, with map selection and level replay inside its menu.
 
