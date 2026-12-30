@@ -1,6 +1,8 @@
 // Assisted arcade flight: predictable controls and visible wind response, not
 // an aircraft model. All course rules and terrain live here, outside the DOM.
-const STEP = 1 / 120;
+import * as trials from './wind-trials.js';
+
+const STEP = 1 / trials.TICKS_PER_SECOND;
 const MAX_FRAME = 0.1;
 const CLEARANCE = 3;
 const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
@@ -156,6 +158,7 @@ export function sampleWind(course, x, y, z, time, mode = 'course') {
 }
 
 export function createFlight(courseId, mode = 'course') {
+  if (mode === 'solo') throw new RangeError('Use createTrial with an explicit Solo comparison key.');
   const course = getCourse(courseId);
   const wind = sampleWind(course, course.start.x, course.start.y, course.start.z, 0, mode);
   return {
@@ -166,6 +169,18 @@ export function createFlight(courseId, mode = 'course') {
     tricks: 0, trickAngle: 0, trickActive: false, nextTrickZ: 180, _trickHeld: false,
     wind, lastEvent: null, _remainder: 0, _eventId: 0,
   };
+}
+
+// A trial has its own mode so that keepRecord cannot accept its result.
+// Validate the full key before getCourse can fall back to a preview course.
+export function createTrial(spec) {
+  const expected = trials.COAST_TRIAL;
+  if (!spec || !parseLevel(spec.courseId) || Object.keys(spec).length !== Object.keys(expected).length
+    || !Object.keys(expected).every(key => Object.hasOwn(spec, key) && spec[key] === expected[key])) {
+    throw new RangeError('Unknown Solo trial.');
+  }
+  const course = getCourse(expected.courseId);
+  return { ...createFlight(course.id), mode: 'solo', trial: trials.newLedger(course) };
 }
 
 function event(state, type, text) {
@@ -181,11 +196,14 @@ function crash(state, text) {
 function integrate(state, course, bank, pitch, trick) {
   const before = { x: state.x, y: state.y, z: state.z, time: state.time, updraftSeconds: state.updraftSeconds };
   const wind = sampleWind(course, state.x, state.y, state.z, state.time, state.mode);
-  if (trick && !state._trickHeld && !state.trickActive && state.z >= state.nextTrickZ
+  // Solo has already latched a rising edge, including releases between ticks.
+  // Only ordinary flights pass the continuous button level to the integrator.
+  const rollPressed = state.trial ? trick : trick && !state._trickHeld;
+  if (rollPressed && !state.trickActive && state.z >= state.nextTrickZ
     && state.y - terrainHeight(course, state.x, state.z) > 35 && state.y < course.bounds.ceiling - 25) {
     state.trickActive = true; state.trickAngle = 0; state.nextTrickZ = state.z + 200;
   }
-  state._trickHeld = trick;
+  if (!state.trial) state._trickHeld = trick;
   state.roll += (bank * 0.85 - state.roll) * (1 - Math.exp(-4.5 * STEP));
   state.pitch += (pitch * 0.32 - state.pitch) * (1 - Math.exp(-3.8 * STEP));
   const freeSpeed = state.mode === 'free' ? Math.min(12, Math.max(0, state.z) / 1500) : 0;
@@ -244,10 +262,14 @@ function integrate(state, course, bank, pitch, trick) {
     if (state.trickAngle + 1e-9 >= Math.PI * 2) {
       state.trickActive = false; state.trickAngle = 0; state.tricks++; state.score += 250;
       event(state, 'trick', 'Barrel roll complete · +250 points');
+      if (state.trial) trials.completedRoll(state.trial);
     }
   }
   if (state.mode === 'free') return;
 
+  // The single Coast marker sits strictly between G4 and G5. Even the
+  // maximum one-tick displacement cannot span a gate and this marker.
+  if (state.trial) trials.sweepPennant(state.trial, before, state);
   while (state.gateIndex < course.gates.length && state.z >= course.gates[state.gateIndex].z) {
     const gate = course.gates[state.gateIndex];
     const crossed = before.z < gate.z;
@@ -256,7 +278,8 @@ function integrate(state, course, bank, pitch, trick) {
     const y = before.y + (state.y - before.y) * fraction;
     const distance = Math.hypot(x - gate.x, y - gate.y);
     state.gateIndex++;
-    if (crossed && distance <= gate.radius) {
+    const passed = crossed && distance <= gate.radius;
+    if (passed) {
       state.passed++; state.streak++; state.bestStreak = Math.max(state.bestStreak, state.streak);
       state.score += 100 + Math.round(50 * (1 - distance / gate.radius)) + Math.min(state.streak, 5) * 10;
       event(state, 'pass', `Gate ${state.gateIndex} cleared · ${state.streak} in a row`);
@@ -264,7 +287,9 @@ function integrate(state, course, bank, pitch, trick) {
       state.missed++; state.streak = 0;
       event(state, 'miss', `Gate ${state.gateIndex} missed. Keep flying to the next ring.`);
     }
+    if (state.trial) trials.resolveGate(state.trial, course, state.gateIndex, passed, x, y, distance / gate.radius);
   }
+  if (state.trial) trials.applySecure(state.trial);
   const finishZ = course.gates[course.gates.length - 1].z + 90;
   if (state.gateIndex === course.gates.length && state.z >= finishZ) {
     state.status = 'finished'; state.score += 200 + state.bestStreak * 20;
@@ -277,18 +302,28 @@ function integrate(state, course, bank, pitch, trick) {
 export function stepFlight(state, controls = {}, dt = 0) {
   if (state.status !== 'flying') return state;
   const elapsed = clamp(finite(dt), 0, MAX_FRAME);
-  if (!elapsed) return state;
+  // A zero-step Solo frame can still receive a one-shot action. Never
+  // consume the last frame's events again while waiting for the next tick.
+  if (!elapsed && !(state.trial && dt === 0)) return state;
   const course = getCourse(state.courseId);
   const next = { ...state, wind: { ...state.wind } };
+  if (state.trial) next.trial = trials.nextFrame(state.trial, controls);
   const bank = clamp(finite(controls?.bank), -1, 1);
   const pitch = clamp(finite(controls?.pitch), -1, 1);
   let remaining = clamp(finite(state._remainder), 0, STEP) + elapsed;
   // A carried fixed-step remainder keeps equal input histories independent of
   // ordinary render-frame partitioning. Excess elapsed time is intentionally dropped.
   while (remaining + 1e-12 >= STEP && next.status === 'flying') {
-    integrate(next, course, bank, pitch, controls?.trick === true);
+    const trial = next.trial;
+    if (trial) trials.beginTick(trial);
+    integrate(next, course, bank, pitch, trial ? trial.rollQueued : controls?.trick === true);
+    if (trial) {
+      trial.rollQueued = trial.secureQueued = false;
+      if (next.status !== 'flying') trials.settle(trial, next);
+    }
     remaining -= STEP;
   }
   next._remainder = next.status === 'flying' ? Math.max(0, remaining) : 0;
+  if (next.trial) trials.sealFrame(next.trial);
   return next;
 }

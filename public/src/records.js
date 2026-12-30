@@ -58,7 +58,9 @@ export function rememberLevel(save, id) {
 }
 
 export function keepRecord(save, flight) {
-  if (!flight || flight.status !== 'finished' || flight.mode !== 'course' || !validId(flight.courseId)) return { value: save, improved: false };
+  if (!flight || flight.trial || flight.status !== 'finished' || flight.mode !== 'course' || !validId(flight.courseId)) {
+    return { value: save, improved: false };
+  }
   const candidate = recordValue(flight), level = parseLevel(flight.courseId);
   if (!candidate || (level && (flight.passed + flight.missed !== getCourse(flight.courseId).gates.length
     || flight.gateIndex !== getCourse(flight.courseId).gates.length))) return { value: save, improved: false };

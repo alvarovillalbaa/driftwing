@@ -22,5 +22,8 @@ for (const match of html.matchAll(/\b(?:src|href)="(\/[^"?#]*)[^\"]*"/g)) {
   if (match[1] !== '/' && !fs.existsSync(path.join(root, 'public', match[1]))) throw new Error(`Missing public asset: ${match[1]}`);
 }
 for (const file of ['package.json', 'vercel.json']) JSON.parse(fs.readFileSync(file, 'utf8'));
-if (sources.length !== 5) throw new Error('Expected physics, renderer, game, audio and records modules.');
+const expected = ['audio.js', 'flight.js', 'game.js', 'records.js', 'renderer.js', 'wind-trials.js'];
+if (sources.length !== expected.length || expected.some(name => !sources.includes(`public/src/${name}`))) {
+  throw new Error(`Expected source modules: ${expected.join(', ')}.`);
+}
 console.log(`PASS: ${sources.length} native modules, source syntax, imports, ${ids.length} unique DOM IDs and public assets.`);
