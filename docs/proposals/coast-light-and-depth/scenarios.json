@@ -1,0 +1,63 @@
+{
+  "base": "78e4171e27410ed782869915856a8687ac0f0018",
+  "hz": 120,
+  "reference": { "case": "C", "tick": 0, "width": 960, "height": 540, "dpr": 1, "steadyCamera": true, "preview": false },
+  "viewports": [
+    { "width": 1280, "height": 720, "dpr": 1 },
+    { "width": 390, "height": 844, "dpr": 2 },
+    { "width": 320, "height": 568, "dpr": 2 }
+  ],
+  "cases": [
+    {
+      "id": "C",
+      "level": "v2-coast-94-1",
+      "mode": "course",
+      "inputs": [
+        { "from": 120, "until": 206, "bank": -0.65 },
+        { "from": 520, "until": 521, "trick": true }
+      ],
+      "frames": [0, 192, 520, 552, 583, 646, 840, 960, 1200],
+      "status": "flying"
+    },
+    {
+      "id": "W",
+      "level": "v2-islands-117-1",
+      "mode": "course",
+      "inputs": [{ "from": 0, "until": 780, "pitch": -1 }],
+      "frames": [0, 600, 840, 1000, 1200],
+      "status": "flying"
+    },
+    {
+      "id": "D",
+      "level": "v2-canyon-31-50",
+      "mode": "course",
+      "inputs": [{ "from": 110, "until": 210, "bank": 0.65 }],
+      "frames": [0, 200, 600, 1200, 1312, 1313],
+      "status": "crashed"
+    },
+    {
+      "id": "R",
+      "level": "v2-ridge-23-50",
+      "mode": "course",
+      "inputs": [],
+      "frames": [0, 240, 480, 720, 960],
+      "status": "flying"
+    },
+    {
+      "id": "H",
+      "level": "v2-cloudline-14-19",
+      "mode": "course",
+      "inputs": [],
+      "frames": [0, 480, 720, 960],
+      "status": "flying"
+    },
+    {
+      "id": "A",
+      "level": "v2-aurora-5-50",
+      "mode": "free",
+      "inputs": [{ "from": 0, "until": 575, "pitch": 1 }],
+      "frames": [0, 1800, 5400, 7200, 10800, 14400, 16200],
+      "status": "flying"
+    }
+  ]
+}
