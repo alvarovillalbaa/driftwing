@@ -4,7 +4,7 @@ Last updated: 2026-12-30
 
 ## Coast Solo trial
 
-The [Coast calculation](results/2026/12-30/coast-trials.md) uses the ordinary fixed-step integrator. A separate constructor accepts only the reviewed Solo comparison key. The browser has no Trials entry yet.
+The [Coast calculation](results/2026/12-30/coast-trials.md) uses the ordinary fixed-step integrator. A separate constructor accepts only the reviewed Solo comparison key. The [game module](results/2026/12-30/coast-solo.md) starts it from Wind Trials → Fly Coast and restores the selected campaign course on exit.
 
 ```js
 import { createTrial, stepFlight } from './public/src/flight.js';
@@ -16,9 +16,11 @@ state = stepFlight(state, { bank: 0, pitch: 0, trick: false, secure: false }, 1 
 
 - `state.mode` is `solo`. The finite course, physics, hazards, `lastEvent` and `score` retain their ordinary meaning. The campaign record writer rejects Solo mode and any flight carrying a trial ledger. A retry calls `createTrial` again.
 - Pass the current button levels. Rising edges for Secure and Roll survive a frame with no simulation ticks. The next tick consumes each edge once. A held press cannot claim a later award.
+- The game uses an alternative for one-shot Solo actions. `actionTick(state, secondsSinceFrame)` assigns the first simulation tick after arrival, accounting for the carried remainder and 100 ms frame cap. Pass a read-only `Map<tick, { secure?, trick? }>` as the optional fourth argument to `stepFlight`, leaving those button levels false. The caller drops consumed ticks and clears the map on mode changes. Steering remains continuous.
 - The frozen `state.trial` exposes the comparison key, pennant, fork status, integer tick, chain, inclusive deadline, balances and an ordered `events` batch for the latest frame. Gate numbers start at one. Use the event sequence within one attempt when consuming frames. Stop stepping at terminal status, as repeated calls return the same state.
 - Crossing G4, the pennant and G5 in order replaces G5's 30 points with 90. A roll completed within 0–11 ticks adds 30 to the next pass. Closing targets add 10 at G7 and G8 within 80% and 60% of their radius. The multiplier climbs to ×4. Miss or expiry forfeits pending points. Secure transfers the balance after crossings and before finish. Contact takes precedence.
 - `trial.result` is null until settlement. Its `total` is base plus secured. A crash or timeout leaves an ineligible provisional total. The final gate has no timer and the finish forfeits any amount left unclaimed.
+- `solo.js` reads the ledger for the HUD and visit-only comparison. The highest eligible total wins, with fewer ticks breaking ties. The separate distance mark includes failed attempts. Neither result goes through campaign saves. The renderer uses the same flag plane, closing ratios and roll eligibility as the integrator. The roll notch and optional intercept chevron are predictions only.
 
 ## Generated-level edition
 

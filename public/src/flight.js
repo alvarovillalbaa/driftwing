@@ -4,6 +4,8 @@ import * as trials from './wind-trials.js';
 
 const STEP = 1 / trials.TICKS_PER_SECOND;
 const MAX_FRAME = 0.1;
+export const ROLL_SECONDS = 1.05;
+export const finishZ = course => course.gates.at(-1).z + 90;
 const CLEARANCE = 3;
 const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
 const finite = (value, fallback = 0) => typeof value === 'number' && Number.isFinite(value) ? value : fallback;
@@ -193,14 +195,18 @@ function crash(state, text) {
   event(state, 'crash', text);
 }
 
+export function rollReady(state, course) {
+  return !state.trickActive && state.z >= state.nextTrickZ
+    && state.y - terrainHeight(course, state.x, state.z) > 35 && state.y < course.bounds.ceiling - 25;
+}
+
 function integrate(state, course, bank, pitch, trick) {
   const before = { x: state.x, y: state.y, z: state.z, time: state.time, updraftSeconds: state.updraftSeconds };
   const wind = sampleWind(course, state.x, state.y, state.z, state.time, state.mode);
   // Solo has already latched a rising edge, including releases between ticks.
   // Only ordinary flights pass the continuous button level to the integrator.
   const rollPressed = state.trial ? trick : trick && !state._trickHeld;
-  if (rollPressed && !state.trickActive && state.z >= state.nextTrickZ
-    && state.y - terrainHeight(course, state.x, state.z) > 35 && state.y < course.bounds.ceiling - 25) {
+  if (rollPressed && rollReady(state, course)) {
     state.trickActive = true; state.trickAngle = 0; state.nextTrickZ = state.z + 200;
   }
   if (!state.trial) state._trickHeld = trick;
@@ -258,7 +264,7 @@ function integrate(state, course, bank, pitch, trick) {
     crash(state, 'Above the flying area. Ease the nose down next time.'); return;
   }
   if (state.trickActive) {
-    state.trickAngle += Math.PI * 2 * STEP / 1.05;
+    state.trickAngle += Math.PI * 2 * STEP / ROLL_SECONDS;
     if (state.trickAngle + 1e-9 >= Math.PI * 2) {
       state.trickActive = false; state.trickAngle = 0; state.tricks++; state.score += 250;
       event(state, 'trick', 'Barrel roll complete · +250 points');
@@ -290,8 +296,7 @@ function integrate(state, course, bank, pitch, trick) {
     if (state.trial) trials.resolveGate(state.trial, course, state.gateIndex, passed, x, y, distance / gate.radius);
   }
   if (state.trial) trials.applySecure(state.trial);
-  const finishZ = course.gates[course.gates.length - 1].z + 90;
-  if (state.gateIndex === course.gates.length && state.z >= finishZ) {
+  if (state.gateIndex === course.gates.length && state.z >= finishZ(course)) {
     state.status = 'finished'; state.score += 200 + state.bestStreak * 20;
     event(state, 'finish', `${course.name} complete · ${state.passed} of ${course.gates.length} gates`);
   } else if (state.time >= course.limitSeconds) {
@@ -299,7 +304,14 @@ function integrate(state, course, bank, pitch, trick) {
   }
 }
 
-export function stepFlight(state, controls = {}, dt = 0) {
+// A press between animation frames belongs to the first tick ending after
+// the press. Dropped wall time can delay it only to the next unprocessed tick.
+export function actionTick(state, seconds) {
+  const elapsed = clamp(finite(seconds), 0, MAX_FRAME);
+  return state.trial.tick + 1 + Math.floor((state._remainder + elapsed + 1e-12) / STEP);
+}
+
+export function stepFlight(state, controls = {}, dt = 0, actionsByTick) {
   if (state.status !== 'flying') return state;
   const elapsed = clamp(finite(dt), 0, MAX_FRAME);
   // A zero-step Solo frame can still receive a one-shot action. Never
@@ -315,7 +327,12 @@ export function stepFlight(state, controls = {}, dt = 0) {
   // ordinary render-frame partitioning. Excess elapsed time is intentionally dropped.
   while (remaining + 1e-12 >= STEP && next.status === 'flying') {
     const trial = next.trial;
-    if (trial) trials.beginTick(trial);
+    if (trial) {
+      trials.beginTick(trial);
+      const actions = actionsByTick?.get(trial.tick);
+      if (actions?.secure) trial.secureQueued = true;
+      if (actions?.trick) trial.rollQueued = true;
+    }
     integrate(next, course, bank, pitch, trial ? trial.rollQueued : controls?.trick === true);
     if (trial) {
       trial.rollQueued = trial.secureQueued = false;

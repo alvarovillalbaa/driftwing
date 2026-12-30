@@ -45,15 +45,34 @@
           <div class="level-library"><label for="saved-levels">SAVED LEVELS · LAST 80 ON THIS DEVICE</label><select id="saved-levels" aria-label="Replay a saved level"></select><button id="new-map-button" class="button text-button">New terrain ↻</button></div>
           <div class="launch-actions"><button class="button primary" id="start-button">Take flight <span aria-hidden="true">↗</span></button><button class="button text-button" id="free-button">Just fly <span aria-hidden="true">→</span></button></div>
           <p class="launch-note" id="record-note">No account. Just you and the air.</p>
+          <button class="button trials-button" id="trials-button"><svg viewBox="0 0 24 24" width="23" height="23" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M4 22V3h16l-6 5 6 5H4"/></svg> Wind Trials <small>SOLO · COAST ↗</small></button>
         </div>
         <div class="flight-stamp" aria-hidden="true"><span>DRIFTWING FLIGHT CLUB</span><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52"/><path d="m28 66 66-32-22 63-18-28Z M54 69l40-35"/></svg><span>LEARN TO LOVE THE WIND</span></div>
       </div>
 
+      <div class="center-overlay" id="briefing-overlay" hidden>
+        <div class="overlay-card trial-card">
+          <p class="eyebrow">WIND TRIALS · SOLO / 01</p>
+          <h2>Cut the Coast.</h2>
+          <p>Eight rings. Same wind every try. How long can you hold a chain?</p>
+          <svg class="trial-chart" viewBox="0 0 320 88" aria-hidden="true">
+            <path fill="none" stroke="#f8faec" stroke-width="2.5" d="M14 54 Q125 100 298 48"/><path fill="none" stroke="#e9f3b2" stroke-width="2.5" stroke-dasharray="6 4" d="M16 52 Q165 16 298 48"/>
+            <g stroke="#f8faec" fill="none" stroke-width="2"><ellipse cx="93" cy="50" rx="9" ry="31"/><ellipse cx="258" cy="50" rx="9" ry="31"/></g>
+            <path fill="#11292f" d="M110 0h83l-12 14-21 6-16-5-26 5Z"/><path fill="#e9f3b2" d="M142 39V23h22l-5 5 5 5h-20v6Z"/>
+            <g fill="#f8faec" font-size="10" font-weight="bold"><text x="73" y="20">4</text><text x="269" y="20">5</text><text x="173" y="29">+60</text><text x="157" y="64">WIDE</text></g>
+          </svg>
+          <p><strong>Choose your line.</strong> Stay wide right or aim left through ring 4 for the flag. Keep the rock to your left. Rejoin at 5 for +60 before the multiplier.</p>
+          <p><strong>Fly or secure.</strong> Each ring adds 30 pending, up to ×4 in a chain. Tap Secure or <kbd>B</kbd> to keep the points and reset the chain. A miss, timeout, crash or finish clears anything pending.</p>
+          <label class="camera-option"><input id="trial-guide" type="checkbox" checked> Show a direction hint after two misses</label>
+          <button class="button primary" id="trial-start-button">Fly Coast <span aria-hidden="true">↗</span></button>
+          <button class="button text-button" id="trial-back-button">Back to flights</button>
+        </div>
+      </div>
       <div class="center-overlay" id="pause-overlay" hidden>
         <div class="overlay-card"><p class="eyebrow">A MOMENT OF STILLNESS</p><h2>Take a breath.</h2><p id="pause-reason">Your flight is paused. The sky can wait.</p><button class="button primary" id="resume-button">Back to the sky <span aria-hidden="true">↗</span></button><div class="secondary-actions"><button class="button secondary" id="restart-button">Restart flight</button><button class="button text-button" id="pause-menu-button">Choose a flight</button></div></div>
       </div>
       <div class="center-overlay" id="result-overlay" hidden>
-        <div class="overlay-card result-card"><p class="eyebrow" id="result-eyebrow">FLIGHT LOG</p><h2 id="result-title">A flight to remember.</h2><p id="result-message"></p><div class="result-score"><strong id="result-score">0</strong><span>POINTS</span></div><div class="result-stats"><span><strong id="result-gates">0 / 7</strong>Gates flown</span><span><strong id="result-time">0:00</strong>Time in the air</span><span><strong id="result-lift">0s</strong>Riding lift</span></div><p id="result-tricks"></p><p class="record-message" id="record-message"></p><button id="next-level-button" class="button primary" hidden>Next challenge</button><button class="button secondary" id="again-button">Replay this level <span aria-hidden="true">↗</span></button><button class="button text-button" id="result-menu-button">Choose a map</button></div>
+        <div class="overlay-card result-card"><p class="eyebrow" id="result-eyebrow">FLIGHT LOG</p><h2 id="result-title">A flight to remember.</h2><p id="result-message"></p><div class="result-score"><strong id="result-score">0</strong><span>POINTS</span></div><div class="result-stats"><span><strong id="result-gates">0 / 7</strong>Gates flown</span><span><strong id="result-time">0:00</strong>Time in the air</span><span><strong id="result-lift">0s</strong>Riding lift</span></div><div id="trial-progress" hidden><div class="trial-track" aria-hidden="true"><div id="trial-bar"></div><i id="prior-mark" hidden></i></div><strong id="trial-distance"></strong><span id="prior-distance"></span></div><p id="result-tricks"></p><p class="record-message" id="record-message"></p><button id="next-level-button" class="button primary" hidden>Next challenge</button><button class="button secondary" id="again-button">Replay this level <span aria-hidden="true">↗</span></button><button class="button text-button" id="result-menu-button">Choose a map</button></div>
       </div>
       <div class="center-overlay" id="error-overlay" hidden><div class="overlay-card"><p class="eyebrow">FLIGHT VIEW UNAVAILABLE</p><h2>We couldn’t open the sky.</h2><p id="canvas-error">Try reloading, or use a browser that supports Canvas.</p><button class="button primary" id="reload-button">Reload game</button></div></div>
 
@@ -63,6 +82,11 @@
         <div class="hud-item"><span id="progress-label">GATES</span><strong id="gate-progress">0 <small>/ 7</small></strong><span id="next-gate">Follow the bright ring</span></div>
         <div class="hud-item score-item"><span>SCORE</span><strong id="score">0</strong><span id="flight-time">0:00 in the air</span></div>
       </div>
+      <div id="trial-hud" hidden>
+        <div><strong id="pending"></strong><span id="factor"></span><span id="trial-time"></span></div>
+        <p id="trial-hint" aria-live="polite"></p>
+      </div>
+      <button id="secure-button" class="button" type="button" hidden>B · Secure</button>
       <div class="touch-controls" id="touch-controls" hidden>
         <div class="stick-area" id="stick-area" role="group" aria-label="Touch flight control. Drag up to climb, down to descend, left or right to bank."><span class="stick-cross" aria-hidden="true"></span><span id="stick-knob" class="stick-knob" aria-hidden="true"></span></div>
         <span class="stick-hint">DRAG TO FLY</span>
@@ -94,6 +118,7 @@
     <h2 id="help-title">Find your line.</h2><p>Fly through the bright gates. Turn early; gusts carry your airplane sideways. Bank around rock spires or climb above their summits.</p>
     <dl class="control-list"><div><dt><kbd>A</kbd> / <kbd>←</kbd></dt><dd>Bank left</dd></div><div><dt><kbd>D</kbd> / <kbd>→</kbd></dt><dd>Bank right</dd></div><div><dt><kbd>W</kbd> / <kbd>↑</kbd></dt><dd>Raise the nose to climb</dd></div><div><dt><kbd>S</kbd> / <kbd>↓</kbd></dt><dd>Lower the nose to descend</dd></div><div><dt><kbd>Space</kbd></dt><dd>Barrel roll when ready</dd></div><div><dt><kbd>P</kbd> / <kbd>Esc</kbd></dt><dd>Pause or resume</dd></div><div><dt><kbd>R</kbd></dt><dd>Restart while flying</dd></div></dl>
     <p>On touch screens, drag the round control to fly and tap Roll when it is ready. A completed barrel roll earns 250 points and costs speed. Leave at least 35 m above terrain and room below the ceiling, and cover 200 m before the next roll. Holding Space does not repeat the trick.</p>
+    <p><strong>Wind Trials.</strong> Fly Coast for a best this visit. A roll ending just before a ring earns 30 extra pending. Try starting when the white tick reaches the top of the ring. The inner targets on rings 7 and 8 add 10 each. Tap Secure or press <kbd>B</kbd> before the timer runs out or you finish. Secured points already count in your total. <kbd>R</kbd> retries the same route. Solo leaves campaign progress unchanged.</p>
     <p>Each gate earns 100 points plus accuracy and streak bonuses. Missing a gate breaks your streak; reaching the finish adds a bonus and unlocks the next difficulty. Replay saved levels for a better score, or generate fresh terrain. Free flight gets faster, windier and more crowded with distance; it does not advance course levels.</p>
     <p class="guide-small">An arcade game, not aviation instruction. Steady camera reduces camera movement. The most recent 80 selected levels and 100 valid records stay in this browser when storage is available; they do not sync across devices. Sound is optional.</p>
     <button class="button primary" id="guide-done">Got it <span aria-hidden="true">↗</span></button>

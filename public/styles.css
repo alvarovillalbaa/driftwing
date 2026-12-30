@@ -54,3 +54,63 @@ body[data-mode=flying] .flight-footer{display:none}
  .wind-readout{display:none}body[data-mode=flying] .wind-readout,body[data-mode=paused] .wind-readout,body[data-mode=result] .wind-readout{display:flex;top:64px}
  .flight-toolbar{top:64px;right:14px}.trick-status{bottom:102px;font-size:8px}.touch-controls{bottom:126px;left:14px;right:14px}.touch-controls>.button{min-height:56px;padding:12px 18px}
 }
+
+/* Wind Trials. Keep local flight controls clear of the route and safe areas. */
+.trials-button{width:100%;margin-top:15px;gap:8px;justify-content:flex-start;background:var(--lime);border-color:#b4c189}
+.trials-button:hover,#secure-button:hover{background:#f4fbcf}
+.trials-button small{margin-left:auto;font-size:9px;letter-spacing:1.3px}
+.trial-card{padding:24px 30px}
+.trial-card>p:not(.eyebrow),body[data-solo=true] .result-card>p:not(.eyebrow){margin-bottom:10px;font-size:12px;line-height:1.5}
+.trial-chart{display:block;width:100%;border-radius:12px;background:#285861;margin:15px 0}
+.trial-card .camera-option{font-size:12px;white-space:normal;text-align:left;justify-content:center}
+body[data-mode=briefing] .trick-status{display:none}
+body[data-solo=true] .result-card{padding:23px}
+body[data-solo=true] .result-score{margin:12px 0}
+body[data-solo=true] .result-score strong{font-size:46px}
+body[data-solo=true] #again-button{background:var(--ink);color:var(--white)}
+#trial-progress{font-size:11px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:7px;margin:12px 0 16px}
+.trial-track{position:relative;width:100%;background:#c9d6d1;height:6px;border-radius:4px}
+#trial-bar{background:#447865;height:100%;border-radius:4px}
+#prior-mark{position:absolute;background:var(--ink);top:-3px;height:12px;width:2px}
+#trial-hud{position:absolute;top:66px;left:50%;transform:translateX(-50%);background:#17353cf2;color:var(--white);border-radius:12px;text-align:center;padding:11px 16px;width:min(330px,94%);font-size:12px;pointer-events:none}
+#trial-hud div{display:flex;justify-content:space-between;gap:5px;font-variant-numeric:tabular-nums}
+#pending{color:var(--lime)}
+#trial-hint{border-top:1px solid #fff3;margin-top:8px;padding-top:7px;font-size:11px}
+body[data-solo=true]{--action-bottom:max(132px,env(safe-area-inset-bottom));--action-right:max(18px,env(safe-area-inset-right))}
+body[data-solo=true] .touch-controls{bottom:var(--action-bottom);right:var(--action-right);left:max(14px,env(safe-area-inset-left));flex-direction:row;pointer-events:none}
+body[data-solo=true] .touch-controls>*{pointer-events:auto}
+#secure-button,body[data-solo=true] #trick-button{width:121px;min-height:48px;padding:8px 4px;font-size:12px;touch-action:none;user-select:none}
+#secure-button{position:absolute;bottom:var(--action-bottom);right:var(--action-right);background:#f7f9f0e8;color:var(--ink);z-index:3}
+#secure-button[data-ready=true]{background:var(--lime);border-color:var(--ink)}
+body[data-solo=true] #trick-button{margin-bottom:56px}
+body[data-solo=true] .flight-event,body[data-solo=true] .flight-warning{top:144px;width:max-content;max-width:90%;font-size:11px;padding:7px 12px}
+body[data-solo=true] .flight-warning{margin:0}
+body[data-solo=true]:has(.flight-warning:not([hidden])) .flight-event{display:none}
+@media(max-width:900px),(max-height:620px){
+ body[data-solo=true][data-mode=flying] .site-header,body[data-solo=true] .course-tag,body[data-solo=true] .wind-readout>.eyebrow,body[data-solo=true] .wind-detail{display:none}
+ body[data-solo=true]{--action-bottom:calc(88px + env(safe-area-inset-bottom));--action-right:max(14px,env(safe-area-inset-right));--solo-top:max(8px,env(safe-area-inset-top))}
+ body[data-solo=true][data-mode=flying] .wind-readout{top:var(--solo-top);left:max(14px,env(safe-area-inset-left));padding:0 10px;background:#f9fbefde;min-width:0;width:max-content}
+ body[data-solo=true] .wind-line{font-size:11px;margin:0;height:44px}
+ body[data-solo=true] .flight-toolbar{top:var(--solo-top);right:var(--action-right)}
+ body[data-solo=true] .flight-hud{bottom:max(10px,env(safe-area-inset-bottom));max-width:calc(100% - 24px);min-width:0;padding:9px 0}
+ body[data-solo=true] .hud-item{min-width:0;padding:0 10px}
+ body[data-solo=true] .hud-item strong{font-size:20px}
+ body[data-solo=true] .hud-item>span:last-child,body[data-solo=true] .trick-status{display:none}
+ #trial-hud{top:var(--solo-top);padding:8px 12px}
+ body[data-solo=true] .flight-event,body[data-solo=true] .flight-warning{top:calc(var(--solo-top) + 60px)}
+}
+@media(max-width:760px) and (orientation:portrait){
+ #trial-hud{top:calc(var(--solo-top) + 50px)}
+ body[data-solo=true] .flight-event,body[data-solo=true] .flight-warning{top:calc(var(--solo-top) + 112px)}
+ .trial-card{padding:18px}
+}
+@media(orientation:landscape) and (max-height:520px){
+ body[data-solo=true]{--action-bottom:max(10px,env(safe-area-inset-bottom))}
+ body[data-solo=true] .flight-hud{width:calc(100% - 286px);max-width:375px}
+ body[data-solo=true] .hud-item{padding:0 4px;flex:1}
+ body[data-solo=true] .hud-item>span:first-child{font-size:6px;letter-spacing:1px}
+ body[data-solo=true] .hud-item strong{font-size:16px}
+ body[data-solo=true] .flight-event,body[data-solo=true] .flight-warning{font-size:10px}
+ body[data-solo=true] .wind-readout{display:none!important}
+ #trial-hud{width:min(330px,calc(100% - 132px))}
+}
