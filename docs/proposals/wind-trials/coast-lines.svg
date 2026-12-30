@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="786" viewBox="0 0 1120 786" role="img" aria-labelledby="title description" font-family="Arial, Helvetica, sans-serif">
+  <title id="title">Coast flight paths from gate 2 to gate 5</title>
+  <desc id="description">Overhead comparison of two simulated flights on v2-coast-94-1. Travel is to the right, with positive lateral displacement down the page. The solid teal inside cut reaches the proposed pennant beside spire 6-2. The dashed blue line turns wider. Both pass all eight rings. Over the whole course the cut saves 0.267 seconds and gives up 52 points. Altitude is omitted and the lateral scale is enlarged fourfold.</desc>
+  <rect width="1120" height="786" fill="#fbfaf6"/>
+  <g fill="#132f40">
+    <text x="54" y="46" font-size="16" font-weight="bold" letter-spacing="2.2" fill="#416274">DRIFTWING   /   WIND TRIALS</text>
+    <text x="52" y="92" font-size="40" font-weight="bold" letter-spacing="-1">Two lines through Coast</text>
+    <text x="1064" y="46" text-anchor="end" font-family="'Courier New', monospace" font-size="19" font-weight="bold">v2-coast-94-1</text>
+    <text x="1031" y="86" text-anchor="end" font-size="19">Forward distance</text>
+    <path d="M1041 80 H1064 M1057 73 L1064 80 1057 87" stroke="#132f40" stroke-width="2.5" fill="none"/>
+  </g>
+
+  <!-- From coast-study.md. Screen u = 80 + 1.6 (z - 455), v = 330 + 6.4 x.
+       Gate markers identify crossing planes, not the radii of the rings. -->
+  <rect x="80" y="170" width="984" height="384" fill="#f1f5f4"/>
+  <g stroke="#d3dedd" fill="none" stroke-width="1.5">
+    <path d="M80 202 H1064 M80 266 H820 M80 394 H1064 M80 458 H1064 M80 522 H1064"/>
+    <path d="M80 330 H1064" stroke="#92aaa9"/>
+    <path d="M80 160 V554 M408 160 V554 M736 160 V554 M1064 160 V554" stroke="#9fb4b6"/>
+  </g>
+  <g font-size="18" font-weight="bold" fill="#29485b" text-anchor="middle">
+    <text x="80" y="146" text-anchor="start">G2 · 455 m</text>
+    <text x="408" y="146">G3 · 660 m</text>
+    <text x="736" y="146">G4 · 865 m</text>
+    <text x="1064" y="146" text-anchor="end">G5 · 1,070 m</text>
+  </g>
+  <g font-size="17" text-anchor="end" fill="#45606c">
+    <text x="64" y="208">−20</text>
+    <text x="64" y="272">−10</text>
+    <text x="64" y="336">0</text>
+    <text x="64" y="400">+10</text>
+    <text x="64" y="464">+20</text>
+    <text x="64" y="528">+30</text>
+  </g>
+  <g fill="#45606c" font-size="16" font-weight="bold" letter-spacing="1.6">
+    <text x="100" y="194">LEFT</text>
+    <text x="100" y="544">RIGHT</text>
+  </g>
+
+  <!-- Only the rock next to the proposed target is highlighted. -->
+  <ellipse cx="798.07" cy="249.56" rx="15.34" ry="61.36" fill="#f8e6d9" stroke="#ac4a22" stroke-width="2" stroke-dasharray="5 4"/>
+  <ellipse cx="798.07" cy="249.56" rx="10.54" ry="42.16" fill="#a9451e"/>
+  <g fill="#8f3818">
+    <text x="832" y="238" font-size="19" font-weight="bold">Spire 6-2</text>
+    <text x="832" y="262" font-size="17">Dashed edge includes</text>
+    <text x="832" y="284" font-size="17">the 3 m collision margin.</text>
+  </g>
+  <path d="M798.07 362 V426 M790 362 H806 M790 426 H806" stroke="#a36706" stroke-width="3" fill="none"/>
+  <path d="M686 246 H716 L790 362" stroke="#9b690f" stroke-width="1.7" fill="none"/>
+  <g fill="#775112" text-anchor="end">
+    <text x="671" y="232" font-size="20" font-weight="bold">Proposed pennant</text>
+    <text x="671" y="257" font-size="17">5 m radius at z = 903.8 m</text>
+  </g>
+
+  <!-- Positions interpolated at 5 m intervals and the exact spire plane. -->
+  <polyline fill="none" stroke="#30548f" stroke-width="5.5" stroke-dasharray="13 10" stroke-linecap="round" stroke-linejoin="round" points="
+      80,300.34 88,301.18 96,302.09 104,303.09 112,304.19 120,305.39 128,306.69 136,308.11
+      144,309.64 152,311.29 160,313.05 168,314.92 176,316.88 184,319.04 192,321.82 200,325.50
+      208,330.14 216,335.70 224,342.09 232,349.21 240,356.95 248,365.18 256,373.82 264,382.77
+      272,391.94 280,401.25 288,410.51 296,419.24 304,427.13 312,434.08 320,440.07 328,445.17
+      336,449.45 344,453.02 352,455.95 360,458.35 368,460.29 376,461.84 384,463.06 392,464.03
+      400,464.78 408,465.36 416,465.81 424,466.15 432,466.42 440,466.64 448,466.81 456,466.97
+      464,467.11 472,467.24 480,467.38 488,467.52 496,467.67 504,467.82 512,467.99 520,468.18
+      528,468.37 536,468.59 544,468.83 552,469.09 560,469.39 568,469.73 576,470.11 584,470.55
+      592,471.05 600,471.63 608,472.29 616,473.05 624,473.91 632,474.88 640,475.98 648,477.20
+      656,478.55 664,480.03 672,481.64 680,483.37 688,485.22 696,487.19 704,489.25 712,491.39
+      720,493.60 728,495.86 736,498.15 744,500.44 752,502.71 760,504.95 768,507.13 776,509.23
+      784,511.23 792,513.12 798.07,514.44 800,514.81 808,515.90 816,516.06 824,515.17 832,513.23
+      840,510.31 848,506.46 856,501.80 864,496.39 872,490.34 880,483.72 888,476.61 896,469.07
+      904,461.27 912,453.67 920,446.62 928,440.30 936,434.74 944,429.93 952,425.79 960,422.26
+      968,419.27 976,416.74 984,414.62 992,412.85 1000,411.31 1008,409.52 1016,407.13 1024,404.01
+      1032,400.13 1040,395.56 1048,390.35 1056,384.59 1064,378.36"/>
+  <polyline fill="none" stroke="#007669" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" points="
+      80,300.34 88,301.18 96,302.09 104,303.09 112,304.19 120,305.39 128,306.69 136,308.11
+      144,309.64 152,311.29 160,313.05 168,314.92 176,316.88 184,318.94 192,321.07 200,323.27
+      208,325.51 216,327.77 224,330.04 232,332.29 240,334.50 248,336.65 256,338.72 264,340.69
+      272,342.54 280,344.26 288,345.83 296,347.24 304,348.49 312,349.57 320,350.49 328,351.24
+      336,351.83 344,352.27 352,352.57 360,352.74 368,352.80 376,352.75 384,352.62 392,352.43
+      400,352.18 408,351.90 416,351.60 424,351.29 432,350.99 440,350.71 448,350.45 456,350.22
+      464,350.03 472,349.88 480,349.78 488,349.73 496,349.72 504,349.75 512,349.83 520,349.95
+      528,350.11 536,350.31 544,350.55 552,350.82 560,351.13 568,351.48 576,351.87 584,352.31
+      592,352.80 600,353.35 608,353.96 616,354.65 624,355.42 632,356.28 640,357.24 648,358.30
+      656,359.48 664,360.77 672,362.18 680,363.72 688,365.37 696,367.14 704,369.02 712,370.99
+      720,373.06 728,375.21 736,377.41 744,379.65 752,381.91 760,384.18 768,386.42 776,388.62
+      784,390.75 792,392.80 798.07,394.28 800,394.74 808,396.56 816,398.25 824,399.79 832,401.17
+      840,402.39 848,403.44 856,404.33 864,405.06 872,405.64 880,406.07 888,406.36 896,406.54
+      904,406.61 912,406.59 920,406.50 928,406.35 936,406.15 944,405.93 952,405.69 960,405.45
+      968,405.22 976,405.00 984,404.81 992,404.64 1000,404.51 1008,404.41 1016,404.29 1024,403.77
+      1032,402.52 1040,400.41 1048,397.45 1056,393.70 1064,389.23"/>
+  <g stroke="#30548f" fill="#fbfaf6" stroke-width="3.5">
+    <circle cx="408" cy="465.36" r="6"/><circle cx="736" cy="498.15" r="6"/><circle cx="1064" cy="378.36" r="5"/>
+  </g>
+  <g fill="#007669" stroke="#fbfaf6" stroke-width="2">
+    <circle cx="408" cy="351.90" r="7"/><circle cx="736" cy="377.41" r="7"/><circle cx="1064" cy="389.23" r="6"/>
+    <circle cx="798.07" cy="394.28" r="8" stroke="#fff4c4" stroke-width="3"/>
+  </g>
+  <circle cx="80" cy="300.34" r="7" stroke="#fbfaf6" stroke-width="2" fill="#132f40"/>
+  <g font-size="21" font-weight="bold">
+    <text x="454" y="315" fill="#00685e">Inside cut</text>
+    <text x="454" y="508" fill="#284d85">Usual line</text>
+  </g>
+  <g font-size="17" fill="#45606c">
+    <text x="80" y="583">Lateral position (m) · 4× scale</text>
+    <text x="1064" y="583" text-anchor="end">Plan view · Altitude omitted · Only the selected spire is shown</text>
+  </g>
+  <path d="M54 609 H1066" stroke="#bacaca" stroke-width="1.4"/>
+  <g fill="#132f40">
+    <text x="54" y="648" font-size="16" font-weight="bold" letter-spacing="1.8">FULL COURSE</text>
+    <text x="56" y="689" font-size="21" font-weight="bold" fill="#00685e">Inside cut</text>
+    <text x="56" y="727" font-size="21" font-weight="bold" fill="#284d85">Usual line</text>
+    <g text-anchor="end">
+      <g font-size="17" fill="#45606c">
+        <text x="283" y="648">Rings</text>
+        <text x="446" y="648">Time</text>
+        <text x="637" y="648">Current score</text>
+      </g>
+      <g font-size="21" font-family="'Courier New', monospace" font-weight="bold">
+        <text x="283" y="689">8/8</text><text x="446" y="689">37.8167 s</text><text x="637" y="689">1,691</text>
+        <text x="283" y="727">8/8</text><text x="446" y="727">38.0833 s</text><text x="637" y="727">1,743</text>
+      </g>
+    </g>
+    <path d="M690 636 V739" stroke="#bacaca" stroke-width="1.4"/>
+    <text x="735" y="650" font-size="16" font-weight="bold" letter-spacing="1.8" fill="#416274">INSIDE CUT</text>
+    <text x="733" y="690" font-size="31" font-weight="bold" fill="#00685e">0.267 s faster</text>
+    <text x="734" y="727" font-size="23">52 fewer points</text>
+  </g>
+</svg>
