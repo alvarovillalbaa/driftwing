@@ -1,4 +1,6 @@
-import { MAPS, levelId, parseLevel, getCourse, createFlight, stepFlight, sampleWind, terrainHeight } from './flight.js';
+import { MAPS, levelId, parseLevel, getCourse, createFlight, createTrial, actionTick, rollReady, stepFlight, sampleWind, terrainHeight } from './flight.js';
+import { COAST_TRIAL } from './wind-trials.js';
+import { createSoloView } from './solo.js';
 import { createRenderer } from './renderer.js';
 import { createFlightAudio } from './audio.js';
 import { loadSave, writeSave, keepRecord, rememberLevel } from './records.js';
@@ -14,6 +16,9 @@ let { value: save, available: storageAvailable } = loadSave(storage, motionPrefe
 const newSeed = () => globalThis.crypto?.getRandomValues(new Uint32Array(1))[0] || Math.floor(Math.random() * 0xfffffffe) + 1;
 let course = getCourse(parseLevel(save.course) ? save.course : levelId(getCourse(save.course).map, newSeed(), save.progress.level));
 let flight = createFlight(course.id);
+let campaignCourse = course;
+const soloView = createSoloView(byId);
+const actions = new Map();
 let mode = 'menu';
 let renderer;
 let lastFrame = 0;
@@ -44,7 +49,7 @@ function releaseStick() {
   byId('stick-knob').style.transform = 'translate(0px, 0px)';
 }
 function clearInput() {
-  keys.clear(); trickRequested = false; releaseStick();
+  keys.clear(); actions.clear(); trickRequested = false; releaseStick();
 }
 function announce(text, milliseconds = 2400) {
   byId('flight-event').textContent = text;
@@ -53,11 +58,14 @@ function announce(text, milliseconds = 2400) {
 }
 function showMode(next) {
   mode = next; document.body.dataset.mode = next;
+  document.body.dataset.solo = String(Boolean(flight.trial));
+  byId('briefing-overlay').hidden = next !== 'briefing';
+  byId('trial-hud').hidden = byId('secure-button').hidden = next !== 'flying' || !flight.trial;
   byId('menu-overlay').hidden = next !== 'menu';
   byId('pause-overlay').hidden = next !== 'paused';
   byId('result-overlay').hidden = next !== 'result';
   byId('flight-toolbar').hidden = next !== 'flying';
-  byId('flight-hud').hidden = next === 'menu' || next === 'error';
+  byId('flight-hud').hidden = next === 'menu' || next === 'briefing' || next === 'error';
   byId('touch-controls').hidden = next !== 'flying';
   byId('flight-warning').hidden = true;
   clearInput(); lastFrame = 0;
@@ -83,12 +91,21 @@ function updateMenu() {
 function selectCourse(id) {
   if (disposed || mode !== 'menu') return;
   course = getCourse(MAPS.some(map => map.id === id) ? levelId(id, newSeed(), save.progress.level) : id);
+  campaignCourse = course;
   flight = createFlight(course.id); save = rememberLevel(save, course.id); persist(); updateMenu(); lastHud = 0;
 }
-async function start(free = false) {
-  if (disposed) return;
-  runNumber++; flight = createFlight(course.id, free ? 'free' : 'course'); lastEventId = 0; eventUntil = 0;
-  save = rememberLevel(save, course.id); persist();
+async function start(free = false, solo = false) {
+  if (disposed || document.hidden) return;
+  course = solo ? getCourse(COAST_TRIAL.courseId) : campaignCourse;
+  runNumber++; lastEventId = 0; eventUntil = 0;
+  if (solo) {
+    flight = createTrial(COAST_TRIAL);
+    soloView.reset();
+    byId('course-tag').textContent = 'Solo · Coast';
+  } else {
+    flight = createFlight(course.id, free ? 'free' : 'course');
+    save = rememberLevel(save, course.id); persist();
+  }
   byId('flight-event').classList.remove('visible');
   byId('help-dialog').close(); showMode('flying'); canvas.focus({ preventScroll: true });
   deck.scrollIntoView({ behavior: 'instant', block: 'nearest' });
@@ -106,13 +123,30 @@ function resume() {
   showMode('flying'); canvas.focus({ preventScroll: true });
 }
 function menu() {
-  runNumber++; showMode('menu'); flight = createFlight(course.id); updateMenu();
+  const fromSolo = mode === 'briefing' || flight.trial;
+  runNumber++; course = campaignCourse; flight = createFlight(course.id); showMode('menu'); updateMenu();
   byId('flight-event').classList.remove('visible'); eventUntil = 0;
-  byId('start-button').focus({ preventScroll: true });
+  byId(fromSolo ? 'trials-button' : 'start-button').focus();
 }
 function endFlight() {
   if (mode !== 'flying') return;
   const finished = flight.status === 'finished';
+  byId('trial-progress').hidden = !flight.trial;
+  byId('again-button').firstChild.textContent = flight.trial ? 'Retry Coast ' : 'Replay this level ';
+  byId('result-gates').textContent = flight.mode === 'free' ? 'Free flight' : `${flight.passed} / ${course.gates.length}`;
+  byId('result-lift').textContent = `${Math.round(flight.updraftSeconds)}s`;
+  if (flight.trial) {
+    byId('next-level-button').hidden = true;
+    soloView.result(flight, course);
+  } else {
+    courseResult(finished);
+    updateMenu();
+  }
+  showMode('result');
+  if (finished) audio.chime('finish');
+  byId('again-button').focus();
+}
+function courseResult(finished) {
   const next = keepRecord(save, flight), changed = next.value !== save; save = next.value;
   if (changed) persist();
   byId('next-level-button').hidden = !finished || flight.mode === 'free';
@@ -121,14 +155,9 @@ function endFlight() {
   byId('result-title').textContent = finished ? 'A flight to remember.' : 'Every flight teaches you.';
   byId('result-message').textContent = finished ? `You found your way through ${course.name}. There’s always another line to try.` : flight.lastEvent?.text || 'The flight ended. Try a gentler turn and watch your altitude.';
   byId('result-score').textContent = flight.score.toLocaleString();
-  byId('result-gates').textContent = flight.mode === 'free' ? 'Free flight' : `${flight.passed} / ${course.gates.length}`;
   byId('result-time').textContent = formatTime(flight.time);
-  byId('result-lift').textContent = `${Math.round(flight.updraftSeconds)}s`;
   byId('result-tricks').textContent = `${flight.tricks} barrel rolls · ${flight.tricks * 250} trick points`;
   byId('record-message').textContent = next.improved ? storageAvailable ? 'A new personal best. Saved on this device.' : 'A new personal best for this visit.' : flight.mode === 'free' ? 'Free-flight runs don’t replace course records.' : finished ? storageAvailable ? 'Your best completed course score stays on this device.' : 'Your best completed score is kept for this visit.' : 'Only completed courses become course records.';
-  showMode('result');
-  if (finished) audio.chime('finish');
-  byId('again-button').focus({ preventScroll: true }); updateMenu();
 }
 function writeNumber(id, value, unit) {
   const element = byId(id);
@@ -156,10 +185,12 @@ function updateHud() {
   writeNumber('gate-progress', flight.mode === 'free' ? (Math.max(0, flight.z - course.start.z) / 1000).toFixed(1) : flight.passed, flight.mode === 'free' ? 'km' : `/ ${course.gates.length}`);
   const next = course.gates[flight.gateIndex];
   byId('next-gate').textContent = flight.mode === 'free' ? 'Find your own line' : next ? `Next ring ${Math.max(0, Math.round(next.z - flight.z))} m` : 'Keep flying to the finish';
-  byId('score').textContent = flight.score.toLocaleString(); byId('flight-time').textContent = `${formatTime(flight.time)} in the air`;
-  const ready = flight.z >= flight.nextTrickZ && flight.y - ground > 35 && flight.y < course.bounds.ceiling - 25;
+  if (flight.trial) soloView.update(flight, course);
+  else byId('score').textContent = flight.score.toLocaleString();
+  byId('flight-time').textContent = `${formatTime(flight.time)} in the air`;
+  const ready = rollReady(flight, course);
   byId('trick-status').textContent = flight.trickActive ? 'BARREL ROLL' : ready ? 'SPACE / ROLL · +250' : 'GAIN HEIGHT & DISTANCE TO ROLL';
-  byId('trick-button').disabled = !ready || flight.trickActive;
+  byId('trick-button').disabled = !ready;
   updateWind(flight);
 }
 function updatePreferences() {
@@ -189,21 +220,49 @@ for (const [index, item] of MAPS.entries()) {
   button.append(label, title); button.setAttribute('aria-label', `${item.name}: generate a new map`);
   button.addEventListener('click', () => selectCourse(item.id)); byId('course-options').append(button); courseButtons.set(item.id, button);
 }
-byId('start-button').addEventListener('click', () => void start());
-byId('free-button').addEventListener('click', () => void start(true));
+byId('start-button').addEventListener('click', () => { if (mode === 'menu') void start(); });
+byId('free-button').addEventListener('click', () => { if (mode === 'menu') void start(true); });
+byId('trials-button').addEventListener('click', () => {
+  if (mode !== 'menu' || disposed) return;
+  showMode('briefing'); byId('trial-start-button').focus();
+});
+byId('trial-start-button').addEventListener('click', () => { if (mode === 'briefing') void start(false, true); });
+byId('trial-back-button').addEventListener('click', () => { if (mode === 'briefing') menu(); });
 byId('new-map-button').addEventListener('click', () => selectCourse(course.map));
 byId('saved-levels').addEventListener('change', event => selectCourse(event.target.value));
-byId('next-level-button').addEventListener('click', () => { if (disposed) return; showMode('menu'); selectCourse(course.map); void start(); });
+byId('next-level-button').addEventListener('click', () => {
+  if (disposed || flight.trial || mode !== 'result' || flight.mode === 'free' || flight.status !== 'finished') return;
+  showMode('menu'); selectCourse(course.map); void start();
+});
+function queueAction(action, event) {
+  if (!flight.trial || mode !== 'flying' || disposed || document.hidden) return;
+  const tick = actionTick(flight, lastFrame ? (event.timeStamp - lastFrame) / 1000 : 0);
+  if (!actions.has(tick)) actions.set(tick, {});
+  actions.get(tick)[action] = true;
+}
+// Pointer presses include a second finger alongside the stick. Accept native
+// keyboard/assistive clicks, ignoring pointer compatibility clicks.
+for (const [id, action] of [['secure-button', 'secure'], ['trick-button', 'trick']]) {
+  const button = byId(id);
+  button.addEventListener('pointerdown', event => {
+    if (!flight.trial || button.disabled || event.button > 0) return;
+    event.preventDefault(); queueAction(action, event);
+  });
+  button.addEventListener('click', event => {
+    if (!event.detail && !event.pointerType && !button.disabled) queueAction(action, event);
+  });
+}
 const trickButton = byId('trick-button');
-trickButton.addEventListener('click', () => { if (mode === 'flying' && !disposed) trickRequested = true; });
+trickButton.addEventListener('click', () => { if (!flight.trial && mode === 'flying' && !disposed) trickRequested = true; });
 trickButton.addEventListener('pointerdown', event => {
-  if (event.pointerType !== 'touch' || event.isPrimary !== false || trickButton.disabled || mode !== 'flying' || disposed) return;
+  if (flight.trial || event.pointerType !== 'touch' || event.isPrimary !== false || trickButton.disabled || mode !== 'flying' || disposed) return;
   event.preventDefault(); trickRequested = true;
 });
 byId('pause-button').addEventListener('click', () => pause());
 byId('resume-button').addEventListener('click', resume);
-byId('restart-button').addEventListener('click', () => void start(flight.mode === 'free'));
-byId('again-button').addEventListener('click', () => void start(flight.mode === 'free'));
+function retry() { void start(flight.mode === 'free', Boolean(flight.trial)); }
+byId('restart-button').addEventListener('click', () => { if (mode === 'paused') retry(); });
+byId('again-button').addEventListener('click', () => { if (mode === 'result') retry(); });
 byId('pause-menu-button').addEventListener('click', menu); byId('result-menu-button').addEventListener('click', menu);
 byId('sound-button').addEventListener('click', () => void toggleSound());
 byId('steady-camera').addEventListener('change', event => { save.steady = event.target.checked; persist(); });
@@ -222,12 +281,27 @@ window.addEventListener('pageshow', event => { if (event.persisted) { lastFrame 
 const flightKeys = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space']);
 window.addEventListener('keydown', event => {
   if (byId('help-dialog').open || ['INPUT', 'TEXTAREA', 'SELECT'].includes(event.target.tagName) || event.metaKey || event.ctrlKey || event.altKey) return;
+  if (event.target.tagName === 'BUTTON' && ['Enter', 'Space'].includes(event.code)) {
+    if (event.repeat) event.preventDefault();
+    return;
+  }
+  if (mode === 'briefing' && event.code === 'Escape') { event.preventDefault(); menu(); return; }
+  if (event.code === 'KeyR' && (mode === 'flying' || (flight.trial && ['paused', 'result'].includes(mode)))) {
+    event.preventDefault(); if (!event.repeat) retry(); return;
+  }
   if ((event.code === 'KeyP' || event.code === 'Escape') && (mode === 'flying' || mode === 'paused')) {
     event.preventDefault(); if (!event.repeat) { if (mode === 'flying') pause(); else resume(); } return;
   }
   if (mode !== 'flying') return;
-  if (event.code === 'KeyR') { event.preventDefault(); if (!event.repeat) void start(flight.mode === 'free'); return; }
-  if (flightKeys.has(event.code)) { event.preventDefault(); keys.add(event.code); }
+  if (flight.trial && (event.code === 'KeyB' || event.code === 'Space')) {
+    event.preventDefault();
+    if (!event.repeat && !keys.has(event.code)) queueAction(event.code === 'KeyB' ? 'secure' : 'trick', event);
+    keys.add(event.code); return;
+  }
+  if (flightKeys.has(event.code)) {
+    event.preventDefault();
+    if (!flight.trial || !event.repeat) keys.add(event.code);
+  }
 });
 window.addEventListener('keyup', event => keys.delete(event.code));
 const stickArea = byId('stick-area');
@@ -263,24 +337,30 @@ function frame(timestamp) {
     if (mode === 'flying') {
       const bank = stick.pointer !== null ? stick.bank : Number(keys.has('ArrowRight') || keys.has('KeyD')) - Number(keys.has('ArrowLeft') || keys.has('KeyA'));
       const pitch = stick.pointer !== null ? stick.pitch : Number(keys.has('ArrowUp') || keys.has('KeyW')) - Number(keys.has('ArrowDown') || keys.has('KeyS'));
-      const trick = keys.has('Space') || trickRequested;
+      const trick = !flight.trial && (keys.has('Space') || trickRequested);
       const previousTime = flight.time;
-      flight = stepFlight(flight, { bank, pitch, trick }, dt);
+      flight = stepFlight(flight, { bank, pitch, trick }, dt, actions);
       if (flight.time > previousTime) trickRequested = false;
-      if (flight.lastEvent && flight.lastEvent.id !== lastEventId) {
+      if (flight.trial) {
+        for (const tick of actions.keys()) if (tick <= flight.trial.tick) actions.delete(tick);
+        const disabled = !rollReady(flight, course);
+        if (trickButton.disabled !== disabled) trickButton.disabled = disabled;
+        soloView.observe(flight, announce, audio);
+        soloView.update(flight, course);
+      } else if (flight.lastEvent && flight.lastEvent.id !== lastEventId) {
         lastEventId = flight.lastEvent.id; announce(flight.lastEvent.text);
         if (flight.lastEvent.type === 'pass') audio.chime('pass');
       }
       audio.update(flight.airspeed, Math.hypot(flight.wind.x, flight.wind.y, flight.wind.z), true);
       if (flight.status !== 'flying') endFlight();
     }
-    if (mode === 'menu') {
+    if (mode === 'menu' || mode === 'briefing') {
       if (!save.steady && !document.hidden) previewTime += dt;
       const preview = { ...flight, time: previewTime, wind: sampleWind(course, flight.x, flight.y, flight.z, previewTime) };
       renderer.render(preview, course, { steadyCamera: save.steady, preview: true });
       if (timestamp - lastHud > 100) updateWind(preview);
-    } else renderer.render(flight, course, { steadyCamera: save.steady });
-    if (timestamp - lastHud > 100) { if (mode !== 'menu') updateHud(); lastHud = timestamp; }
+    } else renderer.render(flight, course, { steadyCamera: save.steady, attempt: runNumber, guide: Boolean(flight.trial && soloView.guide) });
+    if (timestamp - lastHud > 100) { if (mode !== 'menu' && mode !== 'briefing') updateHud(); lastHud = timestamp; }
     if (eventUntil && timestamp > eventUntil) { byId('flight-event').classList.remove('visible'); eventUntil = 0; }
     requestAnimationFrame(frame);
   } catch (error) { fail(error); }

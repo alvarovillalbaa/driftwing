@@ -1,4 +1,5 @@
-import { terrainHeight, getWorld } from './flight.js';
+import { terrainHeight, getWorld, ROLL_SECONDS, rollReady } from './flight.js';
+import { closingRatio } from './wind-trials.js';
 
 const TAU = Math.PI * 2;
 const NEAR = 7;
@@ -329,8 +330,8 @@ export function createRenderer(canvas) {
     }
   }
 
-  function updateGateHistory(state, course) {
-    const key = `${state.courseId}:${state.mode}`;
+  function updateGateHistory(state, course, attempt) {
+    const key = `${state.courseId}:${state.mode}:${attempt}`;
     if (historyKey !== key || (previous && (state.time < previous.time || state.gateIndex < previous.gateIndex))) { gateHistory.clear(); previous = null; historyKey = key; }
     const index = Math.max(0, Math.floor(number(state.gateIndex)));
     if (previous && index > previous.gateIndex) {
@@ -346,9 +347,64 @@ export function createRenderer(canvas) {
     previous = { time: state.time, gateIndex: index, passed: state.passed, missed: state.missed };
   }
 
-  function gates(state, course, camera, p, preview) {
+  function dashedRing(center, radius, camera, p) {
+    const point = i => ({ x: center.x + Math.cos(i * TAU / 32) * radius,
+      y: center.y + Math.sin(i * TAU / 32) * radius, z: center.z });
+    for (let i = 0; i < 32; i += 2) {
+      line(point(i), point(i + 1), camera, color(p.navy, 0.8), 3);
+      line(point(i), point(i + 1), camera, color(p.white), 1.5);
+    }
+  }
+
+  function flag(marker, camera, p) {
+    const point = (x, y) => ({ x: marker.x + x, y: marker.y + y, z: marker.z });
+    const gold = 'rgb(255,215,95)';
+    dashedRing(marker, marker.radius, camera, p);
+    line(point(0, 6), point(0, 20), camera, color(p.navy), 2);
+    polygon([point(0, 20), point(14, 20), point(9, 15), point(14, 11), point(0, 11)], camera, gold, color(p.navy));
+    for (const sign of [-1, 1]) {
+      polygon([point(7 * sign, 0), point(12 * sign, 4), point(12 * sign, -4)], camera, gold, color(p.navy));
+    }
+  }
+
+  function trialCues(state, course, gate, camera, p, ratio, guide) {
+    if (ratio) dashedRing(gate, gate.radius * ratio, camera, p);
+    if (state.status !== 'flying' || state.vz <= 0) return;
+    const eta = (gate.z - state.z) / state.vz;
+    if (eta <= 2 * ROLL_SECONDS && rollReady(state, course)) {
+      // The moving notch meets twelve o'clock about one roll before the plane.
+      const angle = (eta / ROLL_SECONDS - 1) * Math.PI / 2;
+      const tick = scale => ({ x: gate.x + Math.sin(angle) * gate.radius * scale,
+        y: gate.y + Math.cos(angle) * gate.radius * scale, z: gate.z });
+      line(tick(1), tick(1.3), camera, color(p.navy), 6);
+      line(tick(1), tick(1.3), camera, color(p.white), 3);
+    }
+    if (!guide) return;
+    const dx = gate.x - state.x - state.vx * eta, dy = gate.y - state.y - state.vy * eta;
+    if (Math.hypot(dx, dy) < gate.radius * 0.4) return;
+    const angle = Math.atan2(dy, dx), x = Math.cos(angle), y = Math.sin(angle);
+    const tip = (a, b) => ({ x: gate.x + a * x - b * y, y: gate.y + a * y + b * x, z: gate.z });
+    polygon([tip(7, 0), tip(-4, 6), tip(0, 0), tip(-4, -6)], camera, color(p.white), color(p.navy), 2);
+  }
+
+  function gates(state, course, camera, p, preview, guide, obstacles = []) {
+    // Interleave Solo geometry in depth order. At equal z paint the spire
+    // over the flag, so the opening never erases a nearer hazard.
+    const layers = obstacles.map(rock => ({ z: rock.z, rock }));
+    if (state.trial && state.gateIndex >= 1 && ['available', 'armed'].includes(state.trial.fork)) {
+      layers.push({ z: state.trial.pennant.z, marker: state.trial.pennant });
+    }
+    layers.sort((a, b) => a.z - b.z);
+    function drawBeyond(z) {
+      while (layers.length && layers.at(-1).z > z) {
+        const layer = layers.pop();
+        if (layer.marker) flag(layer.marker, camera, p);
+        else spires([layer.rock], camera, p);
+      }
+    }
     for (let index = course.gates.length - 1; index >= 0; index--) {
       const gate = course.gates[index];
+      drawBeyond(gate.z);
       const center = project(gate, camera);
       if (!center || center.depth > 3000 || center.depth < 12) continue;
       const next = index === state.gateIndex && state.mode !== 'free';
@@ -364,6 +420,8 @@ export function createRenderer(canvas) {
           { x: gate.x + Math.cos(b) * radius, y: gate.y + Math.sin(b) * radius, z: gate.z }, camera, color(tone, alpha), thickness);
       }
       if (next) {
+        const ratio = state.trial && closingRatio(course.gates.length - index - 1);
+        if (state.trial) trialCues(state, course, gate, camera, p, ratio, guide);
         for (const angle of [0, Math.PI / 2, Math.PI, Math.PI * 1.5]) line(
           { x: gate.x + Math.cos(angle) * radius * 1.1, y: gate.y + Math.sin(angle) * radius * 1.1, z: gate.z },
           { x: gate.x + Math.cos(angle) * radius * 1.32, y: gate.y + Math.sin(angle) * radius * 1.32, z: gate.z }, camera, color(tone, 0.9), 2);
@@ -372,7 +430,8 @@ export function createRenderer(canvas) {
         if (!preview && center.x > 35 && center.x < width - 35 && labelY > 20 && labelY < height - 20) {
           ctx.font = '600 10px system-ui, sans-serif'; ctx.textAlign = 'center';
           ctx.fillStyle = color(p.navy, 0.7); ctx.fillRect(center.x - 29, labelY - 11, 58, 19);
-          ctx.fillStyle = color(p.accent); ctx.fillText('NEXT', center.x, labelY + 2);
+          const label = state.trial ? `${index + 1}${ratio ? ' · +10' : ''}` : 'NEXT';
+          ctx.fillStyle = color(p.accent); ctx.fillText(label, center.x, labelY + 2);
         }
       }
       if (outcome === 'missed') {
@@ -381,6 +440,7 @@ export function createRenderer(canvas) {
         line({ x: gate.x - size, y: gate.y + size, z: gate.z }, { x: gate.x + size, y: gate.y - size, z: gate.z }, camera, color(tone, 0.75), 2);
       }
     }
+    drawBeyond(-Infinity);
   }
 
   function wind(state, camera, p) {
@@ -431,20 +491,20 @@ export function createRenderer(canvas) {
     for (const face of faces) polygon(face.points, camera, face.fill, color(p.navy, 0.5), 0.75);
   }
 
-  function render(state, course, { steadyCamera = false, preview = false } = {}) {
+  function render(state, course, { steadyCamera = false, preview = false, attempt = 0, guide = false } = {}) {
     if (destroyed || !state || !course) return;
     const p = getPalette(course), camera = cameraFor(state, steadyCamera || preview, preview);
-    updateGateHistory(state, course);
+    updateGateHistory(state, course, attempt);
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0); ctx.globalAlpha = 1; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     ctx.save(); ctx.translate(camera.cx, camera.cy); ctx.rotate(camera.roll); ctx.translate(-camera.cx, -camera.cy);
     sky(camera, p); distantCoast(state, course, camera, p); clouds(state, camera, p); ocean(state, course, camera, p); terrain(state, course, camera, p);
     landmarks(state, course, camera, p);
     boundaries(state, course, camera, p, preview);
     const world = getWorld(course, state.z - 100, state.z + FAR, state.mode);
-    spires(world.obstacles, camera, p);
+    if (!state.trial) spires(world.obstacles, camera, p);
     const fields = [...world.thermals].sort((a, b) => b.z - a.z);
     for (const field of fields) thermal(field, state, camera, p);
-    if (state.mode !== 'free') gates(state, course, camera, p, preview);
+    if (state.mode !== 'free') gates(state, course, camera, p, preview, guide, state.trial ? world.obstacles : undefined);
     wind(state, camera, p); plane(state, course, camera, p);
     ctx.restore();
   }

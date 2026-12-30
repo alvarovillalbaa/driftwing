@@ -2,6 +2,11 @@
 // gate, contact or finish happens. Nothing here writes a campaign score.
 export const COAST_TRIAL = Object.freeze({ kind: 'solo', courseId: 'v2-coast-94-1', rules: 1, layout: 1 });
 export const TICKS_PER_SECOND = 120;
+export const MAX_FACTOR = 4;
+
+export function closingRatio(remaining) {
+  return remaining === 1 ? 0.8 : remaining === 0 ? 0.6 : null;
+}
 
 export function newLedger(course) {
   const rock = course.obstacles.find(item => item.id === `${course.id}-spire-6-2`);
@@ -88,8 +93,9 @@ export function resolveGate(trial, course, number, passed, x, y, error) {
   }
 
   const remaining = course.gates.length - number;
-  const closing = (remaining === 1 && error <= 0.8) || (remaining === 0 && error <= 0.6);
-  const factor = Math.min(4, ++trial.chain);
+  const ratio = closingRatio(remaining);
+  const closing = ratio !== null && error <= ratio;
+  const factor = Math.min(MAX_FACTOR, ++trial.chain);
   const amount = ((cut ? 90 : 30) + (timed ? 30 : 0) + (closing ? 10 : 0)) * factor;
   trial.pending += amount;
   trial.expiresAt = remaining ? trial.tick + windowTicks(course, number) : null;
