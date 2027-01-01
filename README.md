@@ -4,6 +4,22 @@
 > **Project family:** [Games](https://github.com/alvarovillalbaa#games) · **Area:** Browser games
 <!-- project-family:end -->
 
+**Bank through gusts, thread the rings and decide whether a faster route is worth the lost points.**
+
+[![Coast Solo data showing a recorded flight, its base score, secured bonus and spire clearance](docs/launch/preview.png)](docs/launch/index.html)
+
+[Interactive demo](docs/launch/index.html) · [Watch the 30-second walkthrough](docs/launch/demo.mp4) · [Five walkthroughs](docs/launch/use-cases.md) · [Contribute](CONTRIBUTING.md) · [MIT](LICENSE)
+
+**Try it offline.** Download the demo with GitHub’s **Download raw file** button and open the HTML file in a browser. No sign-in, API key or network connection is needed. Compare five recorded Coast Solo routes and toggle when to Secure. The reader shows the [recorded results](docs/results/2026/12-30/coast-trials.md). For live controls, [play the campaign and free flight](https://driftwing-alvaro.vercel.app). The browser game has no Coast Solo menu yet.
+
+**Run the Coast simulation in one command** from a checkout with Node 24. No package install is required. Add `--json` for event details.
+
+```sh
+node scripts/replay-coast.mjs
+```
+
+---
+
 Last updated: 2026-12-30
 
 A little airplane. A wide-open sky. An original browser flight game where wind currents move the aircraft.
